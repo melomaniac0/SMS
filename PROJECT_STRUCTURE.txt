@@ -1,0 +1,382 @@
+WIN STUDENT MANAGEMENT SYSTEM - PROJECT STRUCTURE EXPLANATION
+=============================================================
+
+This file explains how the project folders are arranged, what each file does,
+and how login/session security works across the admin, teacher, and student
+portals.
+
+
+ROOT FILES
+----------
+
+index.php
+    Public landing page for WIN Student Management System.
+    It shows the front/home page and links users to the login page.
+    It uses:
+        css/style.css
+        js/script.js
+        images/logo.png
+
+login.php
+    Public login page.
+    It checks login details against three separate tables:
+        admins
+        teachers
+        students
+    After a successful login, it creates these session values:
+        $_SESSION['user_id']
+        $_SESSION['name']
+        $_SESSION['email']
+        $_SESSION['role']
+    Then it redirects the user to the correct dashboard:
+        admin   -> admin/admin_dashboard.php
+        teacher -> teachers/teacher_dashboard.php
+        student -> students/student_dashboard.php
+    It uses:
+        database/connection.php
+        css/auth.css
+
+logout.php
+    Logs the user out.
+    It clears the session array, removes the session cookie, destroys the
+    session, and redirects back to login.php with a logout notice.
+
+Read.md
+    Main README file for project overview, setup, test accounts, and database
+    information.
+
+trial.php
+    Extra test/development file. It is not part of the main portal flow.
+
+PROJECT_STRUCTURE.txt
+    This file. It explains the folder and file responsibilities.
+
+
+FOLDER STRUCTURE
+----------------
+
+SMS/
+|-- index.php
+|-- login.php
+|-- logout.php
+|-- Read.md
+|-- PROJECT_STRUCTURE.txt
+|-- trial.php
+|
+|-- admin/
+|   |-- admin_dashboard.php
+|   |-- manage_admins.php
+|   |-- manage_students.php
+|   |-- manage_teachers.php
+|   |-- manage_courses.php
+|   |-- manage_semesters.php
+|   |-- manage_classes.php
+|   |-- attendance_sheet.php
+|   |-- manage_attendance.php
+|   |-- manage_grades.php
+|
+|-- teachers/
+|   |-- teacher_dashboard.php
+|   |-- teacher_classes.php
+|   |-- teacher_attendance.php
+|   |-- teacher_grades.php
+|
+|-- students/
+|   |-- student_dashboard.php
+|   |-- student_units.php
+|   |-- student_attendance.php
+|   |-- student_grades.php
+|
+|-- includes/
+|   |-- auth.php
+|   |-- header.php
+|   |-- navbar.php
+|   |-- sidebar.php
+|   |-- footer.php
+|
+|-- database/
+|   |-- connection.php
+|   |-- database.sql
+|
+|-- css/
+|   |-- style.css
+|   |-- auth.css
+|   |-- dashboard.css
+|
+|-- js/
+|   |-- script.js
+|
+|-- images/
+    |-- logo.png
+
+
+SESSION AND SECURITY FLOW
+-------------------------
+
+1. User opens login.php.
+
+2. login.php checks the submitted email and password.
+   It searches in this order:
+        admins table
+        teachers table
+        students table
+
+3. If the password is correct, login.php starts a secure session and stores:
+        user_id = logged-in user's database id
+        name    = logged-in user's display name
+        email   = logged-in user's email
+        role    = admin, teacher, or student
+
+4. The user is redirected to the dashboard for their role.
+
+5. Every protected admin/teacher/student page includes:
+        require __DIR__ . '/../includes/auth.php';
+        require_login('role_name');
+
+   Examples:
+        Admin pages use:
+            require_login('admin');
+
+        Teacher pages use:
+            require_login('teacher');
+
+        Student pages use:
+            require_login('student');
+
+6. includes/auth.php checks:
+        Is there a logged-in session?
+        Does the user's session role match the page role?
+
+7. If the user is not logged in:
+        They are redirected to login.php.
+
+8. If the user is logged in but tries to open another role's page:
+        They are redirected back to their own dashboard.
+
+9. logout.php destroys the session and sends the user back to login.php.
+
+
+INCLUDES FOLDER
+---------------
+
+includes/auth.php
+    Main security/session helper.
+    Starts the session if needed.
+    Provides:
+        dashboard_path_for_role()
+        require_login()
+        current_user_name()
+    This is the file that checks whether a page is protected and whether the
+    logged-in user has the correct role.
+
+includes/header.php
+    Shared opening HTML for dashboard pages.
+    Loads:
+        page title
+        Google font
+        css/dashboard.css
+    Opens the dashboard shell layout.
+
+includes/navbar.php
+    Shared top navigation for dashboard pages.
+    Shows the logo, dashboard label, Home button, and Logout button.
+
+includes/sidebar.php
+    Shared left/sidebar navigation.
+    The links change depending on the logged-in role:
+        admin   -> admin management links
+        teacher -> teacher class, attendance, and grade links
+        student -> student units, attendance, and grade links
+
+includes/footer.php
+    Shared minimal dashboard footer.
+    Closes the dashboard layout and HTML tags for protected dashboard pages.
+    This footer is not used on index.php or login.php.
+
+
+DATABASE FOLDER
+---------------
+
+database/connection.php
+    Creates the MySQL connection using localhost settings:
+        host     = localhost
+        username = root
+        password = empty
+        database = sms
+    All PHP pages that need database data include this file.
+
+database/database.sql
+    Full database setup file.
+    It creates and seeds the sms database.
+    Main tables:
+        admins
+        teachers
+        students
+        courses
+        semesters
+        classes
+        enrollments
+        attendance
+        assessments
+        grades
+
+
+CSS FOLDER
+----------
+
+css/style.css
+    Styling for index.php only.
+    Handles the public landing page design.
+
+css/auth.css
+    Styling for login.php.
+    Handles the login layout, form, messages, and responsive auth page.
+
+css/dashboard.css
+    Shared styling for all admin, teacher, and student dashboard pages.
+    Handles:
+        dashboard header
+        sidebar
+        cards/panels
+        forms
+        tables
+        attendance grid
+        responsive dashboard layout
+
+
+JS FOLDER
+---------
+
+js/script.js
+    JavaScript for the public landing page.
+    Used by index.php.
+
+
+IMAGES FOLDER
+-------------
+
+images/logo.png
+    Main WIN logo used on index.php, login.php, and dashboard navigation.
+
+
+ADMIN FOLDER
+------------
+
+admin/admin_dashboard.php
+    Admin home/dashboard.
+    Shows overview numbers and admin portal summary.
+
+admin/manage_admins.php
+    Admin CRUD page for admin accounts.
+    Lets admin create, edit, and delete other admin records.
+
+admin/manage_students.php
+    Admin CRUD page for students.
+    Lets admin create, edit, and delete student records.
+    Student deletion also removes related attendance, grades, and enrollments
+    so the delete can happen in one go.
+
+admin/manage_teachers.php
+    Admin CRUD page for teachers.
+    Lets admin create, edit, and delete teacher records.
+
+admin/manage_courses.php
+    Admin CRUD page for courses/units.
+    Lets admin manage unit code, unit name, description, and teacher assignment.
+
+admin/manage_semesters.php
+    Admin CRUD page for semesters.
+    Lets admin manage semester name, academic year, start date, and end date.
+
+admin/manage_classes.php
+    Admin CRUD page for classes.
+    Lets admin connect units, teachers, semesters, rooms, and capacity.
+
+admin/attendance_sheet.php
+    Admin attendance sheet.
+    Shows class-based attendance from week 1 to week 12.
+    Admin can mark attendance statuses for enrolled students.
+
+admin/manage_attendance.php
+    Redirect/helper page for attendance.
+    Sends users to admin/attendance_sheet.php.
+
+admin/manage_grades.php
+    Admin grade management page.
+    Lets admin manage assessments for units and enter marks.
+    Grade entry is filtered by unit, class, assessment, and enrolled students.
+    Only students enrolled in the selected unit/class are shown for grading.
+
+
+TEACHERS FOLDER
+---------------
+
+teachers/teacher_dashboard.php
+    Teacher home/dashboard.
+    Shows teacher-specific class, student, and attendance summary.
+    Only shows data connected to the logged-in teacher.
+
+teachers/teacher_classes.php
+    Shows the units/classes assigned to the logged-in teacher.
+    Also shows students enrolled in those classes.
+
+teachers/teacher_attendance.php
+    Teacher attendance sheet.
+    Lets the logged-in teacher mark attendance for their own classes only.
+    Attendance is tracked week 1 to week 12.
+
+teachers/teacher_grades.php
+    Teacher grade page.
+    Lets the logged-in teacher enter grades for students in their own classes.
+    Uses the same assessment system as the admin grade page, but scoped to that
+    teacher's assigned classes.
+
+
+STUDENTS FOLDER
+---------------
+
+students/student_dashboard.php
+    Student home/dashboard.
+    Shows summary information for the logged-in student.
+
+students/student_units.php
+    Shows the logged-in student's enrolled units/classes.
+    Displays unit, class, semester, room, and teacher information.
+
+students/student_attendance.php
+    Shows the logged-in student's attendance for each enrolled class.
+    Attendance is displayed week by week from week 1 to week 12.
+
+students/student_grades.php
+    Shows the logged-in student's grades.
+    Displays assessment marks only for units the student is enrolled in.
+
+
+ROLE ACCESS SUMMARY
+-------------------
+
+Admin can access:
+    admin/*
+
+Teacher can access:
+    teachers/*
+
+Student can access:
+    students/*
+
+Public pages:
+    index.php
+    login.php
+
+Logout:
+    logout.php
+
+The role protection is controlled by:
+    includes/auth.php
+
+The session is created by:
+    login.php
+
+The session is destroyed by:
+    logout.php
+

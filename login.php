@@ -136,5 +136,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a class="back-link" href="index.php">Back to home</a>
         </section>
     </main>
+
 </body>
 </html>

@@ -18,9 +18,15 @@ $sidebarLinks = match ($role) {
     ],
     'teacher' => [
         'teacher' => ['label' => 'Dashboard', 'href' => 'teachers/teacher_dashboard.php'],
+        'teacher_classes' => ['label' => 'My Classes', 'href' => 'teachers/teacher_classes.php'],
+        'teacher_attendance' => ['label' => 'Attendance', 'href' => 'teachers/teacher_attendance.php'],
+        'teacher_grades' => ['label' => 'Grades', 'href' => 'teachers/teacher_grades.php'],
     ],
     'student' => [
         'student' => ['label' => 'Dashboard', 'href' => 'students/student_dashboard.php'],
+        'student_units' => ['label' => 'My Units', 'href' => 'students/student_units.php'],
+        'student_attendance' => ['label' => 'Attendance', 'href' => 'students/student_attendance.php'],
+        'student_grades' => ['label' => 'Grades', 'href' => 'students/student_grades.php'],
     ],
     default => [],
 };

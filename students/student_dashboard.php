@@ -52,11 +52,13 @@ if ($studentId) {
 }
 
 $courses = $conn->prepare(
-    'SELECT c.course_code, c.course_name, e.status,
+    'SELECT c.course_code, c.course_name, e.status, cl.class_name, cl.room, sem.semester_name, sem.academic_year,
             CONCAT(t.first_name, " ", t.last_name) AS teacher_name
      FROM enrollments e
      JOIN courses c ON c.id = e.course_id
-     LEFT JOIN teachers t ON t.id = c.teacher_id
+     LEFT JOIN classes cl ON cl.course_id = c.id
+     LEFT JOIN teachers t ON t.id = cl.teacher_id
+     LEFT JOIN semesters sem ON sem.id = cl.semester_id
      WHERE e.student_id = ?
      ORDER BY c.course_name'
 );
@@ -112,18 +114,19 @@ require __DIR__ . '/../includes/sidebar.php';
                     <div class="panel-title"><h2>My courses</h2><span class="badge">Active</span></div>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>Code</th><th>Course</th><th>Teacher</th></tr></thead>
+                            <thead><tr><th>Code</th><th>Unit</th><th>Class</th><th>Teacher</th></tr></thead>
                             <tbody>
                                 <?php if ($courseRows && $courseRows->num_rows): ?>
                                     <?php while ($course = $courseRows->fetch_assoc()): ?>
                                         <tr>
                                             <td><?php echo esc($course['course_code']); ?></td>
                                             <td><?php echo esc($course['course_name']); ?></td>
+                                            <td><?php echo esc($course['class_name'] ?: 'TBA'); ?></td>
                                             <td><?php echo esc($course['teacher_name'] ?: 'Unassigned'); ?></td>
                                         </tr>
                                     <?php endwhile; ?>
                                 <?php else: ?>
-                                    <tr><td colspan="3">No enrolled courses found.</td></tr>
+                                    <tr><td colspan="4">No enrolled courses found.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>

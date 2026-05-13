@@ -338,6 +338,7 @@ button:hover {
     button {
         min-height: 50px;
     }
+
 }
 
 @media (max-width: 360px) {
