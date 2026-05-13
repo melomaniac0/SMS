@@ -1,6 +1,6 @@
 # Student Management System (SMS)
 
-Simple PHP Student Management System structure.
+Simple PHP Student Management System with role-based dashboards.
 
 ## Project Structure
 
@@ -9,7 +9,6 @@ SMS/
 │
 ├── index.php
 ├── login.php
-├── dashboard.php
 ├── logout.php
 │
 ├── database/
@@ -17,7 +16,10 @@ SMS/
 │   └── sms.sql
 │
 ├── sessions/
-│   └── session_check.php
+│   ├── session_check.php
+│   ├── student_session.php
+│   ├── teacher_session.php
+│   └── admin_session.php
 │
 ├── uploads/
 │   ├── students/
@@ -41,19 +43,30 @@ SMS/
 │   ├── navbar.php
 │   └── sidebar.php
 │
+├── admin/
+│   ├── admin_dashboard.php
+│   ├── manage_students.php
+│   ├── manage_teachers.php
+│   ├── manage_courses.php
+│   └── manage_attendance.php
+│
 ├── students/
-│   ├── add_student.php
-│   ├── edit_student.php
-│   ├── delete_student.php
-│   └── view_students.php
+│   ├── student_dashboard.php
+│   ├── student_profile.php
+│   ├── student_courses.php
+│   ├── student_attendance.php
+│   └── student_results.php
 │
 ├── teachers/
-│   ├── add_teacher.php
-│   ├── edit_teacher.php
-│   └── view_teachers.php
+│   ├── teacher_dashboard.php
+│   ├── teacher_profile.php
+│   ├── teacher_courses.php
+│   ├── mark_attendance.php
+│   └── teacher_students.php
 │
 ├── courses/
 │   ├── add_course.php
+│   ├── edit_course.php
 │   └── view_courses.php
 │
 ├── attendance/
